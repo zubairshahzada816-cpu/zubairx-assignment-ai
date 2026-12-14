@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZubairX Assignment AI</title>
+<style>
+:root{--navy:#07152d;--blue:#1479ee;--cyan:#37d5e8;--ink:#15233b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef4fb;color:var(--ink)}
+header{background:linear-gradient(120deg,#07152d,#123e78);color:white;padding:26px 18px;text-align:center}
+header h1{margin:0;font-size:clamp(25px,5vw,38px)}header p{margin:9px 0 0;color:#c8e7ff}
+main{max-width:980px;margin:22px auto;padding:0 14px}.panel{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 8px 28px #0b2b5012}
+h2{margin:0 0 16px;color:#0b3972;font-size:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd8e8;border-radius:9px;font:inherit;background:#fff}
+textarea{min-height:180px;resize:vertical}.btn{border:0;border-radius:10px;padding:13px 18px;background:var(--blue);color:white;font-weight:700;font-size:15px;cursor:pointer}
+.btn.secondary{background:#e7f2ff;color:#1255a1}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#preview{background:#fff;border:1px solid #d7e1ee;border-radius:12px;padding:22px;min-height:220px;white-space:pre-wrap;line-height:1.65}
+.note{font-size:13px;color:#60738c;line-height:1.5}.cover{border:2px solid #1b6fc7;padding:26px;text-align:center;min-height:240px;display:flex;flex-direction:column;justify-content:center}
+footer{text-align:center;padding:24px;color:#6a7b90;font-size:13px}
+@media print{header,.panel.form-panel,.actions,footer{display:none!important}body{background:#fff}main{margin:0;padding:0}.panel{box-shadow:none;border:0}#preview{border:0}}
+</style>
+</head>
+<body>
+<header><h1>ZubairX Assignment AI</h1><p>Smart assignment maker • Urdu & English • Print / Save as PDF</p></header>
+<main>
+<section class="panel form-panel">
+<h2>Create your assignment</h2>
+<div class="grid">
+<div><label>Assignment language</label><select id="lang"><option>English</option><option>اردو</option></select></div>
+<div><label>Cover page design</label><select id="cover"><option>Classic Blue</option><option>Minimal</option><option>Premium Border</option></select></div>
+<div><label>Page style</label><select id="page"><option>Clean Academic</option><option>Blue Heading</option><option>Simple Border</option></select></div>
+<div><label>Font</label><select id="font"><option>Arial</option><option>Times New Roman</option><option>Jameel Noori Nastaleeq (upload font below)</option></select></div>
+<div><label>Student name</label><input id="student" placeholder="Student name"></div>
+<div><label>Roll number</label><input id="roll" placeholder="Roll number"></div>
+<div><label>Class / Semester</label><input id="class" placeholder="e.g. BS 3rd Semester"></div>
+<div><label>Subject</label><input id="subject" placeholder="Subject name"></div>
+<div><label>Teacher name</label><input id="teacher" placeholder="Teacher name"></div>
+<div><label>College / University</label><input id="school" placeholder="Institution name"></div>
+</div>
+<label>Assignment question / topic</label><textarea id="topic" placeholder="Write your assignment question or paste your prepared answer here..."></textarea>
+<label>Upload Jameel Noori Nastaleeq font file (optional)</label><input type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2">
+<p class="note">The Jameel font is not included. Upload a font file that you are licensed to use. This first version creates a printable layout; live AI writing requires a separately configured secure backend and API key.</p>
+<div class="actions"><button class="btn" onclick="makePreview()">Generate preview</button><button class="btn secondary" onclick="window.print()">Print / Save PDF</button></div>
+</section>
+<section class="panel"><h2>Assignment preview</h2><div id="preview">Your assignment preview will appear here.</div></section>
+</main>
+<footer>© ZubairX Assignment AI</footer>
+<script>
+let uploadedFontUrl=null;
+document.getElementById('fontfile').addEventListener('change',e=>{
+ const f=e.target.files[0]; if(!f)return;
+ if(uploadedFontUrl)URL.revokeObjectURL(uploadedFontUrl);
+ uploadedFontUrl=URL.createObjectURL(f);
+ const style=document.createElement('style');
+ style.textContent="@font-face{font-family:UserJameel;src:url('"+uploadedFontUrl+"')}";document.head.appendChild(style);
+});
+function makePreview(){
+ const v=id=>document.getElementById(id).value.trim();
+ const isUrdu=v('lang')==='اردو';
+ const font=v('font').startsWith('Jameel')&&uploadedFontUrl?'UserJameel':v('font');
+ const dir=isUrdu?'rtl':'ltr';
+ const preview=document.getElementById('preview');
+ preview.style.direction=dir;preview.style.fontFamily='"'+font+'",serif';
+ const title=isUrdu?'اسائنمنٹ':'ASSIGNMENT';
+ const details=isUrdu?`طالب علم: ${v('student')}\\nرول نمبر: ${v('roll')}\\nکلاس: ${v('class')}\\nمضمون: ${v('subject')}\\nاستاد: ${v('teacher')}\\nادارہ: ${v('school')}`:
+ `Student: ${v('student')}\\nRoll No: ${v('roll')}\\nClass: ${v('class')}\\nSubject: ${v('subject')}\\nTeacher: ${v('teacher')}\\nInstitution: ${v('school')}`;
+ preview.innerHTML=`<div class="cover"><h1>${title}</h1><h2>${escapeHtml(v('subject')||v('topic'))}</h2><p>${escapeHtml(details).replaceAll('\\n','<br>')}</p></div><hr><h2>${isUrdu?'سوال / موضوع':'Question / Topic'}</h2><p>${escapeHtml(v('topic')).replaceAll('\\n','<br>')}</p>`;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+</body></html>
